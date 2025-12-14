@@ -1,0 +1,62 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "creation": "2025-12-12 19:43:24.957936",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "auto_reg",
+  "column_break_alnh",
+  "realtime",
+  "encrypt"
+ ],
+ "fields": [
+  {
+   "default": "0",
+   "fieldname": "auto_reg",
+   "fieldtype": "Check",
+   "label": "Auto Reg"
+  },
+  {
+   "default": "0",
+   "fieldname": "encrypt",
+   "fieldtype": "Check",
+   "label": "Encrypt"
+  },
+  {
+   "fieldname": "column_break_alnh",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "0",
+   "fieldname": "realtime",
+   "fieldtype": "Check",
+   "label": "Realtime"
+  }
+ ],
+ "grid_page_length": 50,
+ "index_web_pages_for_search": 1,
+ "issingle": 1,
+ "links": [],
+ "modified": "2025-12-12 19:55:05.573014",
+ "modified_by": "Administrator",
+ "module": "Iclock",
+ "name": "Iclock Settings",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "print": 1,
+   "read": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "row_format": "Dynamic",
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

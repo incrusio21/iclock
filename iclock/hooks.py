@@ -70,6 +70,10 @@ app_license = "mit"
 # automatically create page for each record of this doctype
 # website_generators = ["Web Page"]
 
+page_renderer = [
+    "iclock.page_renderers.iclock_page.IclockPage"
+]
+
 # Jinja
 # ----------
 
@@ -133,6 +137,10 @@ app_license = "mit"
 # 	"ToDo": "custom_app.overrides.CustomToDo"
 # }
 
+# iclock_renderer = {
+    # "cdata_get": "iclock.adms.cdata_get",
+    # "cdata_post": "iclock.adms.cdata_post",
+# }
 # Document Events
 # ---------------
 # Hook on document methods and events
@@ -148,23 +156,23 @@ app_license = "mit"
 # Scheduled Tasks
 # ---------------
 
-# scheduler_events = {
-# 	"all": [
-# 		"iclock.tasks.all"
-# 	],
-# 	"daily": [
-# 		"iclock.tasks.daily"
-# 	],
-# 	"hourly": [
-# 		"iclock.tasks.hourly"
-# 	],
-# 	"weekly": [
-# 		"iclock.tasks.weekly"
-# 	],
-# 	"monthly": [
-# 		"iclock.tasks.monthly"
-# 	],
-# }
+scheduler_events = {
+	# "all": [
+	# 	"iclock.tasks.all"
+	# ],
+	# "daily": [
+	# 	"iclock.tasks.daily"
+	# ],
+	"hourly": [
+		"iclock.iclock.adms.set_device_to_offline"
+	],
+	# "weekly": [
+	# 	"iclock.tasks.weekly"
+	# ],
+	# "monthly": [
+	# 	"iclock.tasks.monthly"
+	# ],
+}
 
 # Testing
 # -------
