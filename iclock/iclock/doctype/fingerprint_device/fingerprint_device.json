@@ -33,6 +33,7 @@
   {
    "fieldname": "last_activity",
    "fieldtype": "Datetime",
+   "in_list_view": 1,
    "label": "Last Activity",
    "read_only": 1
   },
@@ -44,6 +45,7 @@
   {
    "fieldname": "status",
    "fieldtype": "Data",
+   "in_list_view": 1,
    "label": "Status",
    "read_only": 1
   }
@@ -51,7 +53,7 @@
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2025-12-14 21:44:33.470690",
+ "modified": "2026-05-01 17:11:02.169962",
  "modified_by": "Administrator",
  "module": "Iclock",
  "name": "Fingerprint Device",

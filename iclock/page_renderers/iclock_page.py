@@ -1,12 +1,40 @@
 # Copyright (c) 2025, DAS and contributors
 # For license information, please see license.txt
+import os
 import re
+import logging
 
 import frappe
-from frappe.utils import now
+from frappe.utils import now, get_site_path
 from frappe.website.page_renderers.base_template_page import BaseTemplatePage
 
 from iclock.iclock.adms import ADMS, ICLOCK_MAP, DEVICE_DOC
+
+# ─── Logger Setup ────────────────────────────────────────────────────────────
+def get_iclock_logger():
+    import logging.handlers
+
+    logger = logging.getLogger("iclock")
+
+    if not logger.handlers:
+        log_path = os.path.join(get_site_path(), "logs", "iclock.log")
+        os.makedirs(os.path.dirname(log_path), exist_ok=True)
+
+        handler = logging.handlers.RotatingFileHandler(
+            log_path,
+            maxBytes=5 * 1024 * 1024,
+            backupCount=10,
+            encoding="utf-8",
+        )
+        handler.setFormatter(logging.Formatter(
+            "%(asctime)s | %(message)s",
+            datefmt="%Y-%m-%d %H:%M:%S",
+        ))
+        logger.addHandler(handler)
+        logger.setLevel(logging.INFO)
+        logger.propagate = False
+
+    return logger
 
 class IclockPage(BaseTemplatePage):
     def __init__(self, path, http_status_code=None):
@@ -30,7 +58,7 @@ class IclockPage(BaseTemplatePage):
             self.uri_name = path[1]
         
     def can_render(self):
-
+        
         # uri pasti iclock
         return (
 			self.iclock == "iclock" and 
@@ -56,21 +84,23 @@ class IclockPage(BaseTemplatePage):
         methods, set properties in the document."""
 
         def compose(fn, *hooks):
-            def runner(self):
+            def runner(self : ADMS):
                 data = fn(self)
                 for f in hooks:
                     data = f(self, data)
 
-                frappe.db.set_value(DEVICE_DOC, self.fingerprint, {
-                    "status": "Online",
-                    "last_activity": now(),
-                })
+                if self.fingerprint:
+                    self.fingerprint.update({
+                        "status": "Online",
+                        "last_activity": now(),
+                    })
+                    self.fingerprint.db_update()
 
                 return data
 
             return runner
 
-        def composer(self, method):
+        def composer(self : ADMS, method):
             hooks = []
             doc_events = frappe.get_hooks("iclock_renderer", {})
             for handler in doc_events.get(method, []):
@@ -82,6 +112,12 @@ class IclockPage(BaseTemplatePage):
         return composer
 	
     def render(self):
+
+        logger = get_iclock_logger()
+
+        full_url = frappe.request.url
+        logger.info(full_url)
+        
         # file descriptor to be left open, closed by middleware
         self.init_context()
         method = f"{self.uri_name}_{self.method.lower()}"
@@ -91,17 +127,22 @@ class IclockPage(BaseTemplatePage):
             raw_content = frappe.request.get_data(as_text=True)
             args.body = re.split(r'\r\n|\r|,|\n', raw_content)
         
-        adms = ADMS(args)        
-        def fn(self):
-            method_object = getattr(self, method, None) 
-            # Cannot have a field with same name as method
-            # If method found in __dict__, expect it to be callable
-            if method in adms.__dict__ or callable(method_object):
-                return method_object()
-            
-        context = IclockPage.hook(fn)(adms, method)
-        
-        # commit semua perubahan db
-        frappe.db.commit()
 
-        return self.build_response(context)
+        try:
+            adms = ADMS(args)        
+            def fn(self):
+                method_object = getattr(self, method, None) 
+                # Cannot have a field with same name as method
+                # If method found in __dict__, expect it to be callable
+                if method in adms.__dict__ or callable(method_object):
+                    return method_object()
+                
+            context = IclockPage.hook(fn)(adms, method)
+            # commit semua perubahan db
+            frappe.db.commit()
+
+            return self.build_response(context)
+        except Exception as exc:
+            logger.exception("ERROR | %s", frappe.request.url)
+            raise
+        

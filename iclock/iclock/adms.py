@@ -48,12 +48,14 @@ class ADMS:
             if get_iclock_settings("auto_reg") or auto_create:
                 doc = frappe.new_doc(DEVICE_DOC)
                 doc.name = self.serial_number
-                doc.push_version = self.pushver or "0.0"
-                doc.ip_address = frappe.local.request.remote_addr
                 doc.last_push = now()
                 doc.save(ignore_permissions=True)
 
                 self.is_new = True
+
+        if self.pushver:
+            doc.push_version = self.pushver or "0.0"
+            doc.ip_address = frappe.local.request.remote_addr
 
         self.fingerprint = doc 
 
@@ -151,7 +153,7 @@ def set_device_to_offline():
         UPDATE `tabFingerprint Device`
         SET status = 'Offline'
         WHERE status != 'Offline'
-        AND last_activity < DATE_SUB(NOW(), INTERVAL 1 HOUR)
+        AND last_activity < DATE_SUB(NOW(), INTERVAL 10 MINUTE)
     """)
 
 def string_to_dict(s):
